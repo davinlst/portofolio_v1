@@ -67,8 +67,53 @@ const initialMetrics: SessionMetrics = {
   activity: [],
 };
 
+const POINTER_TRAIL_PARTICLE_COUNT = 28;
+const POINTER_TRAIL_LIFETIME = 420;
+
+const cubicBezierCoordinate = (
+  progress: number,
+  firstControlPoint: number,
+  secondControlPoint: number,
+) => {
+  const inverse = 1 - progress;
+  return (
+    3 * inverse * inverse * progress * firstControlPoint +
+    3 * inverse * progress * progress * secondControlPoint +
+    progress * progress * progress
+  );
+};
+
+const emberOpacity = (progress: number) => {
+  let curvePosition = progress;
+
+  for (let iteration = 0; iteration < 4; iteration += 1) {
+    const inverse = 1 - curvePosition;
+    const curveX = cubicBezierCoordinate(curvePosition, 0.2, 0.2);
+    const derivative =
+      3 * inverse * inverse * 0.2 +
+      6 * inverse * curvePosition * (0.2 - 0.2) +
+      3 * curvePosition * curvePosition * (1 - 0.2);
+
+    if (Math.abs(derivative) < 0.0001) break;
+    curvePosition -= (curveX - progress) / derivative;
+    curvePosition = Math.min(Math.max(curvePosition, 0), 1);
+  }
+
+  return 1 - cubicBezierCoordinate(curvePosition, 0.7, 1);
+};
+
+type PointerTrailParticle = {
+  element: HTMLSpanElement;
+  x: number;
+  y: number;
+  bornAt: number;
+  active: boolean;
+  pinned: boolean;
+};
+
 export function Portfolio() {
   const root = useRef<HTMLElement>(null);
+  const pointerTrail = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedProject, setExpandedProject] = useState(0);
   const [noteIndex, setNoteIndex] = useState(0);
@@ -122,101 +167,235 @@ export function Portfolio() {
 
   useEffect(() => {
     const site = root.current;
-    const supportsHover = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    );
+    const trail = pointerTrail.current;
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
 
-    if (!site || !supportsHover.matches) return;
+    if (!site || !trail) return;
 
     let frameId: number | null = null;
-    let isActive = false;
+    let lastFrameAt = performance.now();
+    let isTracking = false;
+    let hasPosition = false;
     let currentX = window.innerWidth * 0.5;
     let currentY = window.innerHeight * 0.55;
     let targetX = currentX;
     let targetY = currentY;
-    let lastPointerMove = performance.now();
+    let emittedX = currentX;
+    let emittedY = currentY;
+    let nextParticle = 0;
+    let particleSpacing = 20;
+    let pinnedParticle: PointerTrailParticle | null = null;
+    const particles: PointerTrailParticle[] = Array.from(
+      trail.children,
+      (element) => ({
+        element: element as HTMLSpanElement,
+        x: 0,
+        y: 0,
+        bornAt: 0,
+        active: false,
+        pinned: false,
+      }),
+    );
 
-    const renderPointer = (now: number) => {
-      const idleDuration = now - lastPointerMove;
-      const idleBlend = prefersReducedMotion.matches
-        ? 0
-        : Math.min(Math.max((idleDuration - 320) / 1100, 0), 1);
-      const driftX =
-        (Math.sin(now * 0.00072) * 15 + Math.sin(now * 0.00131) * 5) *
-        idleBlend;
-      const driftY =
-        (Math.cos(now * 0.00061) * 11 + Math.sin(now * 0.00107) * 4) *
-        idleBlend;
-      const animatedTargetX = targetX + driftX;
-      const animatedTargetY = targetY + driftY;
-      const deltaX = animatedTargetX - currentX;
-      const deltaY = animatedTargetY - currentY;
-      const distance = Math.hypot(deltaX, deltaY);
-      const velocity = Math.min(distance / 88, 1);
-      const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+    const measureParticleSpacing = () => {
+      const particle = particles[0]?.element;
+      if (!particle) return;
 
-      currentX += deltaX * 0.105;
-      currentY += deltaY * 0.105;
+      const bounds = particle.getBoundingClientRect();
+      particleSpacing = Math.max(
+        12,
+        Math.min(bounds.width, bounds.height) * 0.075,
+      );
+      targetX = Math.min(Math.max(targetX, 0), window.innerWidth);
+      targetY = Math.min(Math.max(targetY, 0), window.innerHeight);
+      currentX = Math.min(Math.max(currentX, 0), window.innerWidth);
+      currentY = Math.min(Math.max(currentY, 0), window.innerHeight);
+    };
 
-      site.style.setProperty("--pointer-x", `${currentX}px`);
-      site.style.setProperty("--pointer-y", `${currentY}px`);
-      site.style.setProperty("--pointer-angle", `${angle}deg`);
-      site.style.setProperty(
-        "--pointer-stretch",
+    const emitParticle = (
+      x: number,
+      y: number,
+      now: number,
+      angle: number,
+      velocity: number,
+      pin = false,
+    ) => {
+      if (pin && pinnedParticle) {
+        pinnedParticle.pinned = false;
+        pinnedParticle.bornAt = now;
+      }
+
+      const particle = particles[nextParticle];
+      nextParticle = (nextParticle + 1) % particles.length;
+
+      particle.x = x;
+      particle.y = y;
+      particle.bornAt = now;
+      particle.active = true;
+      particle.pinned = pin;
+      if (pin) pinnedParticle = particle;
+      particle.element.style.setProperty("--particle-x", `${x}px`);
+      particle.element.style.setProperty("--particle-y", `${y}px`);
+      particle.element.style.setProperty("--particle-angle", `${angle}deg`);
+      particle.element.style.setProperty(
+        "--particle-stretch",
         `${1 + velocity * 0.11}`,
       );
-      site.style.setProperty(
-        "--pointer-squash",
+      particle.element.style.setProperty(
+        "--particle-squash",
         `${1 - velocity * 0.045}`,
       );
+      particle.element.style.opacity = "1";
+    };
 
-      if (
-        isActive &&
-        (!prefersReducedMotion.matches || distance > 0.18)
-      ) {
+    const renderPointer = (now: number) => {
+      frameId = null;
+      const elapsed = Math.min(now - lastFrameAt, 50);
+      lastFrameAt = now;
+      const reduceMotion = prefersReducedMotion.matches;
+      const follow = reduceMotion ? 1 : 1 - Math.exp(-elapsed * 0.018);
+      const deltaX = targetX - currentX;
+      const deltaY = targetY - currentY;
+
+      currentX += deltaX * follow;
+      currentY += deltaY * follow;
+
+      const travelX = currentX - emittedX;
+      const travelY = currentY - emittedY;
+      const travelDistance = Math.hypot(travelX, travelY);
+      const velocity = Math.min(travelDistance / 88, 1);
+      const angle = Math.atan2(travelY, travelX) * (180 / Math.PI);
+
+      if (isTracking && travelDistance >= (reduceMotion ? 1 : particleSpacing)) {
+        if (reduceMotion) {
+          emitParticle(currentX, currentY, now, angle, velocity, true);
+          emittedX = currentX;
+          emittedY = currentY;
+        } else {
+          const samples = Math.min(
+            Math.floor(travelDistance / particleSpacing),
+            particles.length,
+          );
+
+          for (let index = 1; index <= samples; index += 1) {
+            const distance = index * particleSpacing;
+            const ratio = Math.min(distance / travelDistance, 1);
+            emitParticle(
+              emittedX + travelX * ratio,
+              emittedY + travelY * ratio,
+              now,
+              angle,
+              velocity,
+              index === samples,
+            );
+          }
+
+          const advanced = samples * particleSpacing;
+          emittedX += (travelX / travelDistance) * advanced;
+          emittedY += (travelY / travelDistance) * advanced;
+        }
+      } else if (isTracking && pinnedParticle && travelDistance > 0) {
+        pinnedParticle.x = currentX;
+        pinnedParticle.y = currentY;
+        pinnedParticle.element.style.setProperty(
+          "--particle-x",
+          `${currentX}px`,
+        );
+        pinnedParticle.element.style.setProperty(
+          "--particle-y",
+          `${currentY}px`,
+        );
+      }
+
+      let hasFadingParticle = false;
+      for (let index = 0; index < particles.length; index += 1) {
+        const particle = particles[index];
+        if (!particle.active) continue;
+
+        if (particle.pinned) {
+          particle.element.style.opacity = "1";
+          continue;
+        }
+
+        const progress = (now - particle.bornAt) / POINTER_TRAIL_LIFETIME;
+        if (progress >= 1) {
+          particle.active = false;
+          particle.element.style.opacity = "0";
+          continue;
+        }
+
+        particle.element.style.opacity = `${emberOpacity(progress)}`;
+        hasFadingParticle = true;
+      }
+
+      const stillFollowing =
+        isTracking &&
+        Math.hypot(targetX - currentX, targetY - currentY) > 0.1;
+      if (stillFollowing || hasFadingParticle) {
         frameId = requestAnimationFrame(renderPointer);
-      } else {
-        frameId = null;
+      } else if (!pinnedParticle) {
+        site.classList.remove("is-pointer-active");
       }
     };
 
     const handlePointerMove = (event: PointerEvent) => {
       targetX = event.clientX;
       targetY = event.clientY;
-      lastPointerMove = performance.now();
+      isTracking = true;
+      site.classList.add("is-pointer-active");
 
-      if (!isActive) {
-        isActive = true;
+      if (!hasPosition) {
+        const now = performance.now();
+        hasPosition = true;
         currentX = targetX;
         currentY = targetY;
+        emittedX = targetX;
+        emittedY = targetY;
         site.classList.add("is-pointer-active");
+        emitParticle(targetX, targetY, now, 0, 0, true);
       }
 
       if (frameId === null) frameId = requestAnimationFrame(renderPointer);
     };
 
-    const handlePointerLeave = () => {
-      isActive = false;
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId);
+    const stopTracking = () => {
+      isTracking = false;
+      hasPosition = false;
+      if (pinnedParticle) {
+        pinnedParticle.pinned = false;
+        pinnedParticle.bornAt = performance.now();
+        pinnedParticle = null;
       }
-      frameId = null;
-      site.classList.remove("is-pointer-active");
-      site.style.setProperty("--pointer-stretch", "1");
-      site.style.setProperty("--pointer-squash", "1");
+      if (frameId === null) frameId = requestAnimationFrame(renderPointer);
     };
 
+    const pauseTracking = () => {
+      isTracking = false;
+      if (frameId === null) frameId = requestAnimationFrame(renderPointer);
+    };
+
+    measureParticleSpacing();
     site.addEventListener("pointermove", handlePointerMove, { passive: true });
-    site.addEventListener("pointerleave", handlePointerLeave);
+    site.addEventListener("pointerdown", handlePointerMove, { passive: true });
+    site.addEventListener("pointerleave", stopTracking);
+    site.addEventListener("pointerup", pauseTracking);
+    site.addEventListener("pointercancel", stopTracking);
+    window.addEventListener("resize", measureParticleSpacing, { passive: true });
 
     return () => {
       if (frameId !== null) cancelAnimationFrame(frameId);
       site.removeEventListener("pointermove", handlePointerMove);
-      site.removeEventListener("pointerleave", handlePointerLeave);
+      site.removeEventListener("pointerdown", handlePointerMove);
+      site.removeEventListener("pointerleave", stopTracking);
+      site.removeEventListener("pointerup", pauseTracking);
+      site.removeEventListener("pointercancel", stopTracking);
+      window.removeEventListener("resize", measureParticleSpacing);
       site.classList.remove("is-pointer-active");
+      particles.forEach(({ element }) => {
+        element.style.opacity = "0";
+      });
     };
   }, []);
 
@@ -303,6 +482,11 @@ export function Portfolio() {
 
   return (
     <main ref={root} className="site-shell">
+      <div ref={pointerTrail} className="pointer-trail" aria-hidden="true">
+        {Array.from({ length: POINTER_TRAIL_PARTICLE_COUNT }, (_, index) => (
+          <span className="pointer-trail-particle" key={index} />
+        ))}
+      </div>
       <nav className="site-nav" aria-label="Primary navigation">
         <a className="wordmark" href="#top" onClick={() => handleNav("home")}>
           DATA <span>×</span> CREATIVE

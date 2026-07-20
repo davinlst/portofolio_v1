@@ -1491,11 +1491,6 @@ footer > div {
 
 /* Aura visual system: presentation-only overrides preserve layout and motion. */
 .site-shell {
-  --pointer-x: 50vw;
-  --pointer-y: 55vh;
-  --pointer-angle: 0deg;
-  --pointer-stretch: 1;
-  --pointer-squash: 1;
   isolation: isolate;
   background:
     radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.055), transparent 22rem),
@@ -1503,10 +1498,21 @@ footer > div {
     var(--paper);
 }
 
-.site-shell::before {
-  content: "";
+.pointer-trail {
   position: fixed;
   z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pointer-trail-particle {
+  --particle-x: 50vw;
+  --particle-y: 55vh;
+  --particle-angle: 0deg;
+  --particle-stretch: 1;
+  --particle-squash: 1;
+  position: fixed;
   top: 0;
   left: 0;
   width: clamp(15rem, 30vmax, 29rem);
@@ -1524,23 +1530,19 @@ footer > div {
   );
   border-radius: 48% 52% 55% 45% / 44% 48% 52% 56%;
   filter: blur(12px);
-  transform: translate3d(var(--pointer-x), var(--pointer-y), 0)
+  transform: translate3d(var(--particle-x), var(--particle-y), 0)
     translate(-50%, -50%)
-    rotate(var(--pointer-angle))
-    scaleX(var(--pointer-stretch))
-    scaleY(var(--pointer-squash));
+    rotate(var(--particle-angle))
+    scaleX(var(--particle-stretch))
+    scaleY(var(--particle-squash));
   transform-origin: center;
-  transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
   animation: ember-bloom-morph 8.5s ease-in-out infinite alternate;
   animation-play-state: paused;
   will-change: opacity, transform, border-radius;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .site-shell.is-pointer-active::before {
-    opacity: 1;
-    animation-play-state: running;
-  }
+.site-shell.is-pointer-active .pointer-trail-particle {
+  animation-play-state: running;
 }
 
 @keyframes ember-bloom-morph {
