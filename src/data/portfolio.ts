@@ -30,26 +30,57 @@ export const projects = [
 
 export const careerChapters = [
   {
-    period: "Most recent",
-    title: "Add your latest role",
-    company: "Company and location",
-    summary:
-      "Replace this copy with the problem you owned, the people you worked with, and the measurable change you created.",
+    period: "Feb 2026 - Jun 2026",
+    title: "Online Marketing Intern",
+    company: "Shopee",
+    summary: `• Streamlined the TikTok affiliate upload process via an AI-assisted workflow, driving a 300% increase in daily individual output.
+• Executed 5,000+ TikTok Ads and ensured 100% campaign readiness through high-volume upload management.
+• Managed Meta Marketplace Solutions (MMS) for high-value retail brands across BAU, Payday, and Double Date mega-sales.
+• Administered 100+ Shopee CPAS accounts, accelerating daily shop integrations and onboarding efficiency.
+• Curated 200+ TikTok Affiliate creatives and analyzed campaign metrics to ensure strict brand alignment and data-driven ROI.`
   },
   {
-    period: "Previous",
-    title: "Add your previous role",
-    company: "Company and location",
-    summary:
-      "Focus on decisions enabled, systems improved, and the clearest outcome rather than listing every responsibility.",
+    period: "Nov 2025 - Feb 2026",
+    title: "Ads Specialist Freelancer",
+    company: "JOYGROUP",
+    summary: `• Optimized Lazada ad budgets for Judydoll, driving a 25% increase in GMV and scaling ROAS to 5.32x (a 20% performance lift).
+• Scaled Joocye’s Meta Ads to reach 8.8M+ users, improving cost-per-1,000-reach efficiency by 12% via aggressive audience and creative testing.
+• Managed omnichannel media buying and daily performance tracking across Meta Ads, Google Ads, Lazada Ads, and Shopee Ads.
+• Translated complex daily datasets into actionable marketing optimizations for high-volume retail campaigns.`
   },
   {
-    period: "Foundation",
-    title: "Add your starting chapter",
-    company: "Organization or independent work",
-    summary:
-      "Show the experience that shaped how you combine analytical rigor with creative problem solving today.",
+    period: "Mar 2025 - Mar 2026",
+    title: "Performance Marketing Freelancer",
+    company: "Fresh Digital Agency",
+    summary: `• Executed the Breakoutday Fest campaign, reaching 25K+ users and slashing Cost Per Result (CPR) by a massive 55%.
+• Built automated performance dashboards in Google Looker Studio, transforming raw data into real-time executive reporting.
+• Spearheaded digital ad campaigns across 5 distinct brands, driving continuous growth and performance optimization.
+• Sustained aggressive performance optimizations for Hyvolt & BeatUp over a 5-month sprint, maximizing media efficiency.`
   },
+  {
+    period: "Jun 2025 - Aug 2025",
+    title: "Tim Reguler KDE Intern",
+    company: "Ministry of Finance",
+    summary: `• Analyzed complex economic datasets to generate actionable insights for evidence-based government policymaking.
+• Synthesized critical research findings, transforming raw data into structured, high-impact policy recommendations.
+• Conducted comprehensive literature reviews to support rigorous regulatory analysis at the national level.`
+  },
+  {
+    period: "Jan 2025 - Mar 2025",
+    title: "Digital Marketing Intern",
+    company: "Osbond GYM",
+    summary: `• Launched and managed 10+ targeted Meta Ad campaigns, significantly boosting brand visibility and user acquisition.
+• Tracked and analyzed core ad performance metrics (CTR, Reach, Engagement) to pivot marketing strategies in real-time.
+• Executed competitive intelligence research, leveraging market trends to engineer high-converting campaign concepts.`
+  },
+  {
+    period: "Dec 2024 - Jan 2025",
+    title: "Digital Marketing Associate",
+    company: "Piedpaper Studio",
+    summary: `• Achieved a massive 5x ROAS on product sales through aggressive, data-driven media buying.
+• Architected paid ad campaign strategies across Meta Ads and TikTok Ads to capture high-intent audiences.
+• Analyzed granular campaign performance, identifying micro-trends to continuously optimize conversion results.`
+  }
 ];
 
 export const workingNotes = [

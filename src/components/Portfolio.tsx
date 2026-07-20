@@ -43,12 +43,12 @@ const skills = [
 ];
 
 const marqueeItems = [
-  "Measurement strategy",
-  "Product analytics",
-  "Growth experiments",
-  "Dashboard systems",
-  "Research synthesis",
-  "Creative direction",
+  "Performance Marketing",
+  "Digital Marketing",
+  "Data Analytics",
+  "Data Visualization",
+  "Applied AI",
+  "Growth Marketing",
 ];
 
 type SessionMetrics = {
@@ -515,7 +515,7 @@ export function Portfolio() {
             href="#waitlist"
             onClick={() => handleNav("waitlist")}
           >
-            Join the waitlist
+            Contact Me
           </a>
         </div>
       </nav>
@@ -524,14 +524,14 @@ export function Portfolio() {
         <HeroWebGL />
         <div className="hero-ambient hero-ambient-left" />
         <div className="hero-ambient hero-ambient-right" />
-        <p className="hero-kicker">Data-led growth, made human</p>
+        <p className="hero-kicker">Precision Performance Marketing. Powered by Data, Scaled by AI.</p>
         <h1 className="hero-title">
-          I turn noisy signals
-          <span>into clear moves.</span>
+          Hi, Im Vincent!
+          <span>Focusing on changing complex data to clear performance.</span>
         </h1>
         <p className="hero-copy">
-          A portfolio in progress for work that connects analytics, product
-          thinking, and creative systems.
+          Fresh Graduate from Telkom University, Majoring in Business Management Telecommunication and Informatics,
+         <span> Specializing in Performance Marketing & Data Analytics. </span>
         </p>
         <div className="hero-actions">
           <a
@@ -539,7 +539,7 @@ export function Portfolio() {
             href="#work"
             onClick={() => handleNav("view_work")}
           >
-            Explore selected work <HiArrowRight />
+            Explore my Work <HiArrowRight />
           </a>
           <a
             className="button button-secondary"
@@ -601,20 +601,20 @@ export function Portfolio() {
         <header className="section-heading reveal">
           <p>Built to be measured</p>
           <h2>
-            The flagship project is this portfolio&apos;s{" "}
-            <em>measurement layer.</em>
+            Don't just read about my data skill&apos;s{" "}
+            <em> Watch them work!</em>
           </h2>
           <span>
-            The interface turns real session events into visible proof of
-            instrumentation, not another static case-study claim.
+            Translating interactions into data. This live dashboard demonstrates my 
+            current GTM tracking progress in real-time.
           </span>
         </header>
 
         <div className="flagship-grid">
           <article className="flagship-card bento-feature reveal">
             <div className="card-topline">
-              <span>GTM portfolio intelligence</span>
-              <b>Building live</b>
+              <span>Google Tag Manager portfolio </span>
+              <b>live</b>
             </div>
             <div>
               <h3>A landing page that observes itself.</h3>
@@ -730,11 +730,11 @@ export function Portfolio() {
       <section className="section career-section" id="experience">
         <div className="career-grid">
           <div className="career-intro">
-            <p>Experience, with the signal intact</p>
-            <h2>A career told through decisions, not duties.</h2>
+            <p>Work Experience</p>
+            <h2>Roles and Companies i've worked with.</h2>
             <span>
-              Your content can drop into this structure without changing the
-              page&apos;s visual rhythm.
+              Practical Breakdown, of my roles, key contribution, and 
+              achievement.
             </span>
           </div>
           <div className="career-list">
@@ -768,8 +768,8 @@ export function Portfolio() {
           <article className="education-card scale-media">
             <span>Education</span>
             <div>
-              <h3>Add your degree or program</h3>
-              <p>Institution · Field of study · Graduation year</p>
+              <h3>Education</h3>
+              <p>Telkom University · Business Management Telecommunication and Informatics · GPA: 3,85</p>
             </div>
             <div className="education-orbit" aria-hidden="true">
               <i />
@@ -870,7 +870,7 @@ export function Portfolio() {
               required
             />
             <button type="submit">
-              Join the waitlist <HiArrowRight />
+              Contact Me <HiArrowRight />
             </button>
           </form>
         )}
