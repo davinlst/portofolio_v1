@@ -1,0 +1,6 @@
+PORTFOLIO CV PLACEHOLDER
+
+Replace this file with your final CV before launch.
+
+Suggested filename: cv-your-name.pdf
+Remember to update the href in src/components/Portfolio.tsx.
