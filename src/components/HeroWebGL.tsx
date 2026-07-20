@@ -32,20 +32,33 @@ const fragmentShaderSource = `
     delta.x *= aspect;
 
     float distanceToPointer = length(delta);
-    float field = exp(-distanceToPointer * distanceToPointer * 11.0) * u_hover;
+    float field = exp(-distanceToPointer * distanceToPointer * 18.0) * u_hover;
     float ripple = sin(distanceToPointer * 42.0 - u_time * 3.2) * 0.5 + 0.5;
     vec2 direction = normalize(delta + vec2(0.0001));
-    vec2 warpedUv = v_uv + direction * field * (0.012 + ripple * 0.022);
+    vec2 warpedUv = v_uv + direction * field * (0.014 + ripple * 0.026);
 
     float vertical = gridLine(warpedUv.x, 22.0);
     float horizontal = gridLine(warpedUv.y, 13.0);
     float grid = max(vertical, horizontal);
-    float halo = exp(-distanceToPointer * distanceToPointer * 18.0) * u_hover;
+    float halo = exp(-distanceToPointer * distanceToPointer * 28.0) * u_hover;
     float pulse = 0.72 + 0.28 * sin(u_time * 1.15);
 
     vec3 silver = vec3(0.79, 0.81, 0.84);
-    vec3 color = silver * (grid * (0.035 + field * 0.22) + halo * 0.09 * pulse);
-    float alpha = grid * (0.04 + field * 0.23) + halo * 0.11;
+    vec3 emberCore = vec3(1.0, 0.914, 0.659);
+    vec3 flame = vec3(0.961, 0.545, 0.235);
+    vec3 crimson = vec3(0.69, 0.18, 0.29);
+    vec3 emberChar = vec3(0.145, 0.063, 0.118);
+
+    float emberPosition = clamp(distanceToPointer / 0.42, 0.0, 1.0);
+    vec3 ember = mix(emberCore, flame, smoothstep(0.0, 0.33, emberPosition));
+    ember = mix(ember, crimson, smoothstep(0.33, 0.67, emberPosition));
+    ember = mix(ember, emberChar, smoothstep(0.67, 1.0, emberPosition));
+
+    vec3 lineColor = mix(silver, ember, clamp(field * 1.35, 0.0, 1.0));
+    vec3 color =
+      lineColor * grid * (0.04 + field * 0.36) +
+      ember * halo * 0.16 * pulse;
+    float alpha = grid * (0.045 + field * 0.34) + halo * 0.14;
 
     gl_FragColor = vec4(color, alpha);
   }

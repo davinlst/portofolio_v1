@@ -120,6 +120,106 @@ export function Portfolio() {
     };
   }, []);
 
+  useEffect(() => {
+    const site = root.current;
+    const supportsHover = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    );
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    if (!site || !supportsHover.matches) return;
+
+    let frameId: number | null = null;
+    let isActive = false;
+    let currentX = window.innerWidth * 0.5;
+    let currentY = window.innerHeight * 0.55;
+    let targetX = currentX;
+    let targetY = currentY;
+    let lastPointerMove = performance.now();
+
+    const renderPointer = (now: number) => {
+      const idleDuration = now - lastPointerMove;
+      const idleBlend = prefersReducedMotion.matches
+        ? 0
+        : Math.min(Math.max((idleDuration - 320) / 1100, 0), 1);
+      const driftX =
+        (Math.sin(now * 0.00072) * 15 + Math.sin(now * 0.00131) * 5) *
+        idleBlend;
+      const driftY =
+        (Math.cos(now * 0.00061) * 11 + Math.sin(now * 0.00107) * 4) *
+        idleBlend;
+      const animatedTargetX = targetX + driftX;
+      const animatedTargetY = targetY + driftY;
+      const deltaX = animatedTargetX - currentX;
+      const deltaY = animatedTargetY - currentY;
+      const distance = Math.hypot(deltaX, deltaY);
+      const velocity = Math.min(distance / 88, 1);
+      const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+
+      currentX += deltaX * 0.105;
+      currentY += deltaY * 0.105;
+
+      site.style.setProperty("--pointer-x", `${currentX}px`);
+      site.style.setProperty("--pointer-y", `${currentY}px`);
+      site.style.setProperty("--pointer-angle", `${angle}deg`);
+      site.style.setProperty(
+        "--pointer-stretch",
+        `${1 + velocity * 0.11}`,
+      );
+      site.style.setProperty(
+        "--pointer-squash",
+        `${1 - velocity * 0.045}`,
+      );
+
+      if (
+        isActive &&
+        (!prefersReducedMotion.matches || distance > 0.18)
+      ) {
+        frameId = requestAnimationFrame(renderPointer);
+      } else {
+        frameId = null;
+      }
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      lastPointerMove = performance.now();
+
+      if (!isActive) {
+        isActive = true;
+        currentX = targetX;
+        currentY = targetY;
+        site.classList.add("is-pointer-active");
+      }
+
+      if (frameId === null) frameId = requestAnimationFrame(renderPointer);
+    };
+
+    const handlePointerLeave = () => {
+      isActive = false;
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
+      frameId = null;
+      site.classList.remove("is-pointer-active");
+      site.style.setProperty("--pointer-stretch", "1");
+      site.style.setProperty("--pointer-squash", "1");
+    };
+
+    site.addEventListener("pointermove", handlePointerMove, { passive: true });
+    site.addEventListener("pointerleave", handlePointerLeave);
+
+    return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      site.removeEventListener("pointermove", handlePointerMove);
+      site.removeEventListener("pointerleave", handlePointerLeave);
+      site.classList.remove("is-pointer-active");
+    };
+  }, []);
+
   useGSAP(
     () => {
       gsap

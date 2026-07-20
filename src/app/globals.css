@@ -1491,10 +1491,68 @@ footer > div {
 
 /* Aura visual system: presentation-only overrides preserve layout and motion. */
 .site-shell {
+  --pointer-x: 50vw;
+  --pointer-y: 55vh;
+  --pointer-angle: 0deg;
+  --pointer-stretch: 1;
+  --pointer-squash: 1;
+  isolation: isolate;
   background:
     radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.055), transparent 22rem),
     radial-gradient(circle at 85% 35%, rgba(255, 255, 255, 0.035), transparent 28rem),
     var(--paper);
+}
+
+.site-shell::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: clamp(15rem, 30vmax, 29rem);
+  height: clamp(12rem, 23vmax, 22rem);
+  pointer-events: none;
+  opacity: 0;
+  background-image: radial-gradient(
+    ellipse at 50% 55%,
+    #ffe9a8 0%,
+    #f58b3c 25.74%,
+    #b02e4a 52.26%,
+    #25101e 78%,
+    rgba(37, 16, 30, 0.56) 86%,
+    transparent 100%
+  );
+  border-radius: 48% 52% 55% 45% / 44% 48% 52% 56%;
+  filter: blur(12px);
+  transform: translate3d(var(--pointer-x), var(--pointer-y), 0)
+    translate(-50%, -50%)
+    rotate(var(--pointer-angle))
+    scaleX(var(--pointer-stretch))
+    scaleY(var(--pointer-squash));
+  transform-origin: center;
+  transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: ember-bloom-morph 8.5s ease-in-out infinite alternate;
+  animation-play-state: paused;
+  will-change: opacity, transform, border-radius;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-shell.is-pointer-active::before {
+    opacity: 1;
+    animation-play-state: running;
+  }
+}
+
+@keyframes ember-bloom-morph {
+  0% {
+    border-radius: 48% 52% 55% 45% / 44% 48% 52% 56%;
+  }
+  45% {
+    border-radius: 54% 46% 48% 52% / 49% 55% 45% 51%;
+  }
+  100% {
+    border-radius: 45% 55% 51% 49% / 55% 46% 54% 45%;
+  }
 }
 
 .site-shell::after {
@@ -1768,6 +1826,8 @@ footer {
 }
 
 .education-card {
+  isolation: isolate;
+  opacity: 1 !important;
   background: var(--text-primary);
   color: var(--ink);
 }
