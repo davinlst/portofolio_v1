@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:sites": "vinext build",
     "start": "next start",
     "lint": "eslint .",
     "test": "npm run lint"
@@ -18,11 +19,19 @@
     "react-icons": "latest"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.37.1",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "6.0.2",
+    "@vitejs/plugin-rsc": "0.5.26",
     "eslint": "^9.39.1",
     "eslint-config-next": "latest",
-    "typescript": "^5.9.3"
-  }
+    "react-server-dom-webpack": "19.2.6",
+    "typescript": "^5.9.3",
+    "vinext": "0.0.50",
+    "vite": "8.0.13",
+    "wrangler": "4.92.0"
+  },
+  "type": "module"
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -15,17 +15,21 @@ import {
   SiPython,
   SiTypescript,
 } from "react-icons/si";
+import { FaLinkedinIn } from "react-icons/fa6";
 import {
   HiArrowDown,
   HiArrowDownTray,
   HiArrowRight,
   HiBars3,
-  HiCheck,
-  HiChevronLeft,
-  HiChevronRight,
+  HiChevronDown,
+  HiEnvelope,
   HiXMark,
 } from "react-icons/hi2";
-import { careerChapters, projects, workingNotes } from "@/data/portfolio";
+import {
+  careerChapters,
+  projectCategories,
+  skillGroups,
+} from "@/data/portfolio";
 import { AnalyticsPayload, trackEvent } from "@/lib/analytics";
 import { HeroWebGL } from "@/components/HeroWebGL";
 
@@ -115,9 +119,9 @@ export function Portfolio() {
   const root = useRef<HTMLElement>(null);
   const pointerTrail = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [expandedProject, setExpandedProject] = useState(0);
-  const [noteIndex, setNoteIndex] = useState(0);
-  const [joined, setJoined] = useState(false);
+  const [expandedProjectCategory, setExpandedProjectCategory] = useState<
+    number | null
+  >(0);
   const [metrics, setMetrics] = useState<SessionMetrics>(initialMetrics);
 
   useEffect(() => {
@@ -158,10 +162,20 @@ export function Portfolio() {
       });
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    let scrollFrame = 0;
+    const scheduleScrollDepth = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        onScroll();
+      });
+    };
+
+    window.addEventListener("scroll", scheduleScrollDepth, { passive: true });
     return () => {
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("portfolio-analytics", handleAnalytics);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", scheduleScrollDepth);
     };
   }, []);
 
@@ -469,15 +483,16 @@ export function Portfolio() {
     setMenuOpen(false);
   };
 
-  const handleProject = (index: number) => {
-    setExpandedProject(index);
-    trackEvent({ event: "project_open", event_label: projects[index].name });
-  };
+  const handleProjectCategory = (index: number) => {
+    const willOpen = expandedProjectCategory !== index;
+    setExpandedProjectCategory(willOpen ? index : null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setJoined(true);
-    trackEvent({ event: "waitlist_submit", event_label: "portfolio_waitlist" });
+    if (willOpen) {
+      trackEvent({
+        event: "project_open",
+        event_label: projectCategories[index].name,
+      });
+    }
   };
 
   return (
@@ -507,13 +522,10 @@ export function Portfolio() {
           <a href="#experience" onClick={() => handleNav("experience")}>
             Experience
           </a>
-          <a href="#credentials" onClick={() => handleNav("credentials")}>
-            Credentials
-          </a>
           <a
             className="nav-cta"
-            href="#waitlist"
-            onClick={() => handleNav("waitlist")}
+            href="#contact"
+            onClick={() => handleNav("contact")}
           >
             Contact Me
           </a>
@@ -568,16 +580,13 @@ export function Portfolio() {
           ))}
           <div className="portrait-shell scale-media">
             <Image
-              src="/profile-placeholder.svg"
+              src="/profile-placeholder.webp"
               alt="Replace this placeholder with your portrait"
               width={900}
               height={1200}
               priority
+              unoptimized
             />
-            <div className="portrait-caption">
-              <span>Replace with your photo</span>
-              <strong>Portrait slot ready</strong>
-            </div>
           </div>
         </div>
         <a className="scroll-cue" href="#work" aria-label="Scroll to work">
@@ -690,39 +699,108 @@ export function Portfolio() {
       <section className="section project-section">
         <header className="section-heading section-heading-row reveal">
           <div>
-            <p>Smaller systems, sharp outcomes</p>
-            <h2>Projects that make decisions easier.</h2>
+            <p>Selected work by discipline</p>
+            <h2>Projects built around measurable outcomes.</h2>
           </div>
           <span>
-            These concept slots are ready to be replaced with your real
-            screenshots, methods, and impact.
+            Explore performance marketing, digital strategy, and analytics
+            work in one compact project index.
           </span>
         </header>
 
         <div className="project-accordion reveal">
-          {projects.map((project, index) => (
-            <button
-              type="button"
-              className={`project-panel ${project.accent} ${
-                expandedProject === index ? "is-active" : ""
-              }`}
-              key={project.name}
-              onClick={() => handleProject(index)}
-              aria-expanded={expandedProject === index}
-            >
-              <span className="project-index">0{index + 1}</span>
-              <div className="project-content">
-                <span>{project.discipline}</span>
-                <h3>{project.name}</h3>
-                <p>{project.summary}</p>
-                <div className="project-detail">
-                  <p>{project.detail}</p>
-                  <span>
-                    View concept <HiArrowRight />
+          {projectCategories.map((category, categoryIndex) => {
+            const isExpanded = expandedProjectCategory === categoryIndex;
+            const panelId = `project-category-${categoryIndex}`;
+
+            return (
+              <div
+                className={`project-category ${isExpanded ? "is-active" : ""}`}
+                key={category.name}
+              >
+                <button
+                  type="button"
+                  className="project-category-trigger"
+                  onClick={() => handleProjectCategory(categoryIndex)}
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                >
+                  <span className="project-index">0{categoryIndex + 1}</span>
+                  <span className="project-category-title">{category.name}</span>
+                  <span className="project-count">
+                    {category.projects.length.toString().padStart(2, "0")} projects
                   </span>
+                  <HiChevronDown aria-hidden="true" />
+                </button>
+
+                <div
+                  className="project-category-content"
+                  id={panelId}
+                  aria-hidden={!isExpanded}
+                >
+                  <div className="project-list">
+                    {category.projects.map((project, projectIndex) => (
+                      <article className="project-entry" key={project.title}>
+                        <div className="project-entry-heading">
+                          <span>
+                            {(projectIndex + 1).toString().padStart(2, "0")}
+                          </span>
+                          <h3>{project.title}</h3>
+                        </div>
+                        <p>{project.summary}</p>
+                        <ul aria-label={`Skills used for ${project.title}`}>
+                          {project.skills.map((skill) => (
+                            <li key={skill}>{skill}</li>
+                          ))}
+                        </ul>
+                        {project.hasAction ? (
+                          <button
+                            className="project-action"
+                            type="button"
+                            tabIndex={isExpanded ? 0 : -1}
+                            onClick={() =>
+                              trackEvent({
+                                event: "nav_click",
+                                event_label: `project_${project.title}`,
+                              })
+                            }
+                          >
+                            View project <HiArrowRight aria-hidden="true" />
+                          </button>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section
+        className="section skills-section"
+        id="skills"
+        aria-labelledby="skills-title"
+      >
+        <header className="section-heading skills-heading reveal">
+          <h2 id="skills-title">Skills</h2>
+          <span>
+            Tools I use to turn research, data, and campaigns into practical
+            decisions.
+          </span>
+        </header>
+
+        <div className="skills-matrix">
+          {skillGroups.map((group) => (
+            <article className="skill-group reveal" key={group.title}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            </article>
           ))}
         </div>
       </section>
@@ -740,14 +818,29 @@ export function Portfolio() {
           <div className="career-list">
             {careerChapters.map((chapter) => (
               <article className="career-item reveal" key={chapter.period}>
-                <div>
+                <div className="career-meta">
+                  <Image
+                    className="career-company-icon"
+                    src={chapter.icon}
+                    alt={`${chapter.company} icon`}
+                    width={64}
+                    height={64}
+                    unoptimized
+                  />
                   <span>{chapter.period}</span>
-                  <i />
                 </div>
                 <div>
                   <h3>{chapter.title}</h3>
                   <strong>{chapter.company}</strong>
-                  <p>{chapter.summary}</p>
+                  <ul className="career-achievements">
+                    {chapter.summary
+                      .split(/\r?\n|•/)
+                      .map((point) => point.trim())
+                      .filter(Boolean)
+                      .map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                  </ul>
                 </div>
               </article>
             ))}
@@ -755,126 +848,52 @@ export function Portfolio() {
         </div>
       </section>
 
-      <section className="section credentials-section" id="credentials">
-        <header className="section-heading reveal">
-          <p>The learning trail</p>
-          <h2>Education and proof of practice.</h2>
-          <span>
-            An editorial frame for your degree, focused programs, and verified
-            credentials.
-          </span>
-        </header>
-        <div className="credential-layout">
-          <article className="education-card scale-media">
-            <span>Education</span>
-            <div>
-              <h3>Education</h3>
-              <p>Telkom University · Business Management Telecommunication and Informatics · GPA: 3,85</p>
-            </div>
-            <div className="education-orbit" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
-          </article>
-          <div className="certification-list">
-            {["Measurement", "Data", "Product & creative"].map(
-              (credential, index) => (
-                <article className="certification-card reveal" key={credential}>
-                  <span>0{index + 1}</span>
-                  <div>
-                    <h3>{credential}</h3>
-                    <p>Add a verified credential and issuing organization.</p>
-                  </div>
-                  <HiArrowRight />
-                </article>
-              ),
-            )}
-          </div>
+      <section
+        className="section contact-section"
+        id="contact"
+        aria-labelledby="contact-title"
+      >
+        <div className="contact-intro reveal">
+          <h2 id="contact-title">Let&apos;s chat.</h2>
+          <p>
+            Questions, ideas, or opportunities? Reach out anytime and let&apos;s
+            collaborate.
+          </p>
         </div>
-      </section>
 
-      <section className="section notes-section">
-        <div className="notes-portrait scale-media">
-          <div className="notes-portrait-shape">
-            <span>Working principles</span>
-          </div>
-          <div className="mini-avatars" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <div className="notes-content reveal">
-          <p>{workingNotes[noteIndex].theme}</p>
-          <blockquote>“{workingNotes[noteIndex].quote}”</blockquote>
-          <div className="carousel-controls">
-            <span>
-              {String(noteIndex + 1).padStart(2, "0")} /{" "}
-              {String(workingNotes.length).padStart(2, "0")}
+        <div className="contact-links" aria-label="Contact options">
+          <a
+            className="contact-link reveal"
+            href="https://www.linkedin.com/in/danielvincentls/"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => handleNav("contact_linkedin")}
+          >
+            <span className="contact-link-icon" aria-hidden="true">
+              <FaLinkedinIn />
             </span>
-            <div>
-              <button
-                type="button"
-                aria-label="Previous working principle"
-                onClick={() =>
-                  setNoteIndex(
-                    (noteIndex - 1 + workingNotes.length) %
-                      workingNotes.length,
-                  )
-                }
-              >
-                <HiChevronLeft />
-              </button>
-              <button
-                type="button"
-                aria-label="Next working principle"
-                onClick={() =>
-                  setNoteIndex((noteIndex + 1) % workingNotes.length)
-                }
-              >
-                <HiChevronRight />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+            <span className="contact-link-copy">
+              <strong>LinkedIn</strong>
+              <span>Connect with me</span>
+            </span>
+            <HiArrowRight aria-hidden="true" />
+          </a>
 
-      <section className="waitlist-section" id="waitlist">
-        <div className="waitlist-glow" />
-        <p>See the full signal first</p>
-        <h2>The portfolio is taking shape. Join the private launch list.</h2>
-        <span>
-          Get one thoughtful email when the complete case studies and live
-          analytics dashboard are ready.
-        </span>
-        {joined ? (
-          <div className="success-message" role="status">
-            <HiCheck />
-            <div>
-              <strong>You&apos;re on the list.</strong>
-              <span>The next update will land when the work is ready.</span>
-            </div>
-          </div>
-        ) : (
-          <form className="waitlist-form" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="waitlist-email">
-              Work email
-            </label>
-            <input
-              id="waitlist-email"
-              type="email"
-              name="email"
-              placeholder="you@company.com"
-              autoComplete="email"
-              required
-            />
-            <button type="submit">
-              Contact Me <HiArrowRight />
-            </button>
-          </form>
-        )}
-        <small>No noise. Just the launch note and the work behind it.</small>
+          <a
+            className="contact-link reveal"
+            href="mailto:danielvinclts@gmail.com"
+            onClick={() => handleNav("contact_email")}
+          >
+            <span className="contact-link-icon" aria-hidden="true">
+              <HiEnvelope />
+            </span>
+            <span className="contact-link-copy">
+              <strong>Email</strong>
+              <span>danielvinclts@gmail.com</span>
+            </span>
+            <HiArrowRight aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       <footer>
@@ -885,7 +904,7 @@ export function Portfolio() {
         <div>
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
-          <a href="#credentials">Credentials</a>
+          <a href="#contact">Contact</a>
         </div>
       </footer>
     </main>

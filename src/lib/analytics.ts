@@ -3,7 +3,6 @@ export type PortfolioEvent =
   | "nav_click"
   | "project_open"
   | "cv_download"
-  | "waitlist_submit"
   | "scroll_depth";
 
 export type AnalyticsPayload = {

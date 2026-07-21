@@ -163,6 +163,7 @@ export function HeroWebGL() {
     let hoverTarget = 0;
     let frameId = 0;
     let isVisible = true;
+    let isDocumentVisible = !document.hidden;
     let startTime = performance.now();
 
     const resize = () => {
@@ -180,7 +181,6 @@ export function HeroWebGL() {
 
     const draw = (now: number) => {
       frameId = 0;
-      resize();
 
       const reduceMotion = prefersReducedMotion.matches;
       pointer.x += (pointerTarget.x - pointer.x) * (reduceMotion ? 1 : 0.09);
@@ -195,12 +195,13 @@ export function HeroWebGL() {
       gl.uniform1f(hoverLocation, reduceMotion ? 0 : hover);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-      if (isVisible && !reduceMotion) {
+      if (isVisible && isDocumentVisible && !reduceMotion) {
         frameId = window.requestAnimationFrame(draw);
       }
     };
 
     const requestDraw = () => {
+      if (!isVisible || !isDocumentVisible) return;
       if (!frameId) frameId = window.requestAnimationFrame(draw);
     };
 
@@ -224,13 +225,25 @@ export function HeroWebGL() {
       requestDraw();
     };
 
+    const handleVisibilityChange = () => {
+      isDocumentVisible = !document.hidden;
+
+      if (isDocumentVisible && isVisible) {
+        startTime = performance.now();
+        requestDraw();
+      } else if (frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
     const resizeObserver = new ResizeObserver(() => {
       resize();
       requestDraw();
     });
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
-      if (isVisible) {
+      if (isVisible && isDocumentVisible) {
         startTime = performance.now();
         requestDraw();
       } else if (frameId) {
@@ -239,11 +252,13 @@ export function HeroWebGL() {
       }
     });
 
+    resize();
     resizeObserver.observe(host);
     visibilityObserver.observe(host);
     host.addEventListener("pointermove", handlePointerMove);
     host.addEventListener("pointerleave", handlePointerLeave);
     prefersReducedMotion.addEventListener("change", handleMotionPreference);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     requestDraw();
 
     return () => {
@@ -253,6 +268,7 @@ export function HeroWebGL() {
       host.removeEventListener("pointermove", handlePointerMove);
       host.removeEventListener("pointerleave", handlePointerLeave);
       prefersReducedMotion.removeEventListener("change", handleMotionPreference);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       gl.deleteBuffer(positionBuffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertexShader);
