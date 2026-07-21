@@ -768,10 +768,14 @@ export function Portfolio() {
                             <li key={skill}>{skill}</li>
                           ))}
                         </ul>
-                        {project.hasAction ? (
-                          <button
+                        {"url" in project &&
+                        typeof project.url === "string" &&
+                        project.url ? (
+                          <a
                             className="project-action"
-                            type="button"
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             tabIndex={isExpanded ? 0 : -1}
                             onClick={() =>
                               trackEvent({
@@ -781,7 +785,7 @@ export function Portfolio() {
                             }
                           >
                             View project <HiArrowRight aria-hidden="true" />
-                          </button>
+                          </a>
                         ) : null}
                       </article>
                     ))}

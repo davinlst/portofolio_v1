@@ -37,6 +37,7 @@ export const projectCategories = [
           "Conversion Strategy",
         ],
         hasAction: true,
+        url:"https://drive.google.com/file/d/1amXQ6Qn0YbP8FLJ-YYh8mAbOHfBXccYN/view"
       },
     ],
   },
@@ -66,6 +67,7 @@ export const projectCategories = [
           "Content Planning",
         ],
         hasAction: true,
+        url:"https://drive.google.com/file/d/1NpnL9Xaucbz7X5JXwgtPF1nbe3rLBeVg/view"
       },
       {
         title: "Market Research for Asta La Vista Product Bundles",
@@ -78,6 +80,7 @@ export const projectCategories = [
           "Consumer Insights",
         ],
         hasAction: true,
+        url:"https://drive.google.com/file/d/15cO_Qgdk4BMDywynBh5RSFq46VkhQTrx/view"
       },
       {
         title: "Customer Journey Mapping for From This Island",
@@ -90,6 +93,7 @@ export const projectCategories = [
           "Audience Segmentation",
         ],
         hasAction: true,
+        url:"https://drive.google.com/file/d/1fC-PvY85LkcS1NSA2cZJRXEQjWYVGl2k/view"
       },
       {
         title: "Integrated Campaign Strategy for Wingsqu",
@@ -102,6 +106,7 @@ export const projectCategories = [
           "Audience Engagement",
         ],
         hasAction: true,
+        url:"https://www.canva.com/design/DAGckPa7s3w/cz1ZH9RVsJ-BTCs2arcnEw/view"
       },
       {
         title: "Digital Marketing Strategy for Little Hazel",
@@ -114,6 +119,7 @@ export const projectCategories = [
           "Campaign Planning",
         ],
         hasAction: true,
+        url:"https://drive.google.com/file/d/14XxfJ7nTagbLETas2rCuc-4AoXIN5cdN/view"
       },
     ],
   },
@@ -126,6 +132,7 @@ export const projectCategories = [
           "Built and deployed a machine-learning model to predict Premier League match outcomes.",
         skills: ["Machine Learning", "Python", "Predictive Modeling", "Streamlit"],
         hasAction: true,
+        url: "https://github.com/davinlst/Premier_League_Analysis"
       },
       {
         title: "Online Shopping Purchase Pattern Analysis",
@@ -138,6 +145,7 @@ export const projectCategories = [
           "Customer Analytics",
         ],
         hasAction: true,
+        url: "https://colab.research.google.com/drive/1gqFHCS3PS6gfs4N6aTaS-feZjg_FnQ1U?usp=sharing#scrollTo=3z7UM06qHmuq"
       },
       {
         title: "End-to-End Business Intelligence Analysis for DVD Rental",
@@ -150,6 +158,7 @@ export const projectCategories = [
           "Dashboard Development",
         ],
         hasAction: true,
+        url: "https://public.tableau.com/app/profile/daniel.vincent.letare/viz/Kelompok3-DashboardDVDRental/ExecutiveSummary"
       },
       {
         title: "Superstore Sales Performance Dashboard",
@@ -162,6 +171,7 @@ export const projectCategories = [
           "KPI Reporting",
         ],
         hasAction: true,
+        url: "https://public.tableau.com/app/profile/daniel.vincent.letare/viz/SuperstoreDashboard_17328131195610/OverviewDashborad"
       },
     ],
   },
