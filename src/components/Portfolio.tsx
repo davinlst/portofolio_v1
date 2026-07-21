@@ -2,9 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   SiFigma,
   SiGoogleanalytics,
@@ -32,8 +29,6 @@ import {
 } from "@/data/portfolio";
 import { AnalyticsPayload, trackEvent } from "@/lib/analytics";
 import { HeroWebGL } from "@/components/HeroWebGL";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const skills = [
   { name: "Google Tag Manager", Icon: SiGoogletagmanager, className: "skill-one" },
@@ -413,8 +408,21 @@ export function Portfolio() {
     };
   }, []);
 
-  useGSAP(
-    () => {
+  useEffect(() => {
+    let cancelled = false;
+    let animationContext: { revert: () => void } | undefined;
+    let desktopMedia: { revert: () => void } | undefined;
+
+    const initializeAnimations = async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+
+      if (cancelled || !root.current) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      animationContext = gsap.context(() => {
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
         .from(".site-nav", { y: -30, opacity: 0, duration: 0.8 })
@@ -452,8 +460,8 @@ export function Portfolio() {
         );
       });
 
-      const desktop = gsap.matchMedia();
-      desktop.add("(min-width: 960px)", () => {
+      desktopMedia = gsap.matchMedia();
+      desktopMedia.add("(min-width: 960px)", () => {
         ScrollTrigger.create({
           trigger: ".career-grid",
           start: "top 18%",
@@ -473,10 +481,17 @@ export function Portfolio() {
         });
       });
 
-      return () => desktop.revert();
-    },
-    { scope: root },
-  );
+      }, root.current);
+    };
+
+    void initializeAnimations();
+
+    return () => {
+      cancelled = true;
+      desktopMedia?.revert();
+      animationContext?.revert();
+    };
+  }, []);
 
   const handleNav = (label: string) => {
     trackEvent({ event: "nav_click", event_label: label });
