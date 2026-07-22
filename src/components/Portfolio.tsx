@@ -570,7 +570,7 @@ export function Portfolio() {
           </a>
           <a
             className="button button-secondary"
-            href="/cv-placeholder.txt"
+            href="/cv.pdf"
             download
             onClick={() =>
               trackEvent({ event: "cv_download", event_label: "hero_cv" })
