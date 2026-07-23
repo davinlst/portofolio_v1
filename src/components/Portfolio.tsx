@@ -411,7 +411,7 @@ export function Portfolio() {
   useEffect(() => {
     let cancelled = false;
     let animationContext: { revert: () => void } | undefined;
-    let desktopMedia: { revert: () => void } | undefined;
+    let desktopMedia: gsap.MatchMedia | undefined;
 
     const initializeAnimations = async () => {
       const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
